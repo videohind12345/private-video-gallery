@@ -171,11 +171,18 @@
       <p class="muted">
         यहाँ लिंक नंबर, वीडियो का नाम, बनने का समय,
         पहली बार खुलने का समय और वीडियो पूरा होने का समय दिखेगा।
-        हर लिंक का रिकॉर्ड Delete किया जा सकता है।
+        हर लिंक अलग से या सभी लिंक एक साथ Delete किए जा सकते हैं।
+        सभी लिंक Delete करने पर मूल वीडियो Storage में सुरक्षित रहेंगे।
       </p>
+
       <button id="refreshLinksBtn" class="secondary full" type="button">
         Direct Links Refresh करें
       </button>
+
+      <button id="deleteAllLinksBtn" class="danger full" type="button">
+        🗑️ सभी Direct Links एक साथ Delete करें
+      </button>
+
       <div id="directLinksList"></div>
     </section>
 
@@ -941,6 +948,66 @@ async function deleteDirectLink(id, linkNumber, button) {
     busy = false;
   }
 }
+
+// सभी Direct Links एक साथ Delete करना
+async function deleteAllDirectLinks() {
+  if (busy) return;
+
+  if (!directLinks.length) {
+    setStatus("Delete करने के लिए कोई Direct Link नहीं है।");
+    return;
+  }
+
+  const confirmed = confirm(
+    "⚠️ क्या आप सचमुच सभी Direct Links Delete करना चाहते हैं?\n\n" +
+    "इससे सभी पुराने, नए, खुले हुए और देखे जा चुके Direct Link रिकॉर्ड हट जाएँगे।\n\n" +
+    "मूल वीडियो Storage में सुरक्षित रहेंगे।\n" +
+    "यह काम वापस नहीं किया जा सकता।"
+  );
+
+  if (!confirmed) return;
+
+  const secondConfirm = confirm(
+    "अंतिम पुष्टि:\n\nक्या सभी Direct Links के रिकॉर्ड हमेशा के लिए Delete कर दें?"
+  );
+
+  if (!secondConfirm) return;
+
+  busy = true;
+  $("deleteAllLinksBtn").disabled = true;
+  $("refreshLinksBtn").disabled = true;
+
+  try {
+    setStatus("सभी Direct Links Delete किए जा रहे हैं…");
+
+    const result = await adminAction({
+      action: "delete-all-links"
+    });
+
+    directLinks = [];
+    displayedNewLink = "";
+    $("newLinkResult").classList.add("hidden");
+
+    await refreshAll();
+
+    setStatus(
+      "✅ " + (result.message ||
+      (result.deleted_count + " Direct Links Delete हो गईं।")) +
+      "\nमूल वीडियो Storage में सुरक्षित हैं।"
+    );
+  } catch (e) {
+    setStatus("❌ सभी Direct Links Delete नहीं हुईं: " + e.message);
+    try {
+      await loadDirectLinks();
+    } catch (_) {}
+  } finally {
+    busy = false;
+    $("deleteAllLinksBtn").disabled = false;
+    $("refreshLinksBtn").disabled = false;
+  }
+}
+
+$("deleteAllLinksBtn").addEventListener("click", deleteAllDirectLinks);
 
 async function deleteAccessCode(id, codeValue, button) {
   if (busy) return;
