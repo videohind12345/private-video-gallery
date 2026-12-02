@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -42,10 +41,8 @@ button.danger{background:#b91c1c}
 <form id="loginForm">
 <label for="email">ईमेल</label>
 <input id="email" type="email" autocomplete="username" required placeholder="Admin email">
-
 <label for="password">पासवर्ड</label>
 <input id="password" type="password" autocomplete="current-password" required placeholder="पासवर्ड">
-
 <button id="loginBtn" class="full" type="submit">Login करें</button>
 </form>
 
@@ -62,8 +59,10 @@ button.danger{background:#b91c1c}
 <label for="videoDescription">वीडियो का विवरण</label>
 <textarea id="videoDescription" maxlength="2000" placeholder="विवरण (वैकल्पिक)"></textarea>
 
-<label for="videoFile">कंप्यूटर से वीडियो चुनें</label>
-<input id="videoFile" type="file" accept=".mp4,.webm,.mov,.m4v" required>
+<label for="videoFile">कंप्यूटर से वीडियो चुनें (अधिकतम 4)</label>
+<input id="videoFile" type="file" accept=".mp4,.webm,.mov,.m4v" multiple required>
+<p id="uploadFileCount" class="muted">चुनी गई वीडियो: 0 / 4</p>
+<p class="muted">एक ही Choose File बटन से 1 से 4 वीडियो चुनें। कई वीडियो चुनने के लिए कंप्यूटर में Ctrl दबाकर फ़ाइलें चुनें।</p>
 
 <button id="uploadBtn" class="full" type="submit">वीडियो अपलोड करें</button>
 </form>
@@ -77,17 +76,12 @@ button.danger{background:#b91c1c}
 
 <section class="section">
 <h2>🔗 नया Direct Video Link बनाएँ</h2>
-<p class="muted">
-एक ही Direct Link में 1 से 4 वीडियो जोड़ सकते हैं।
-ग्राहक एक लिंक खोलकर सभी चुने हुए वीडियो देख सकेगा।
-</p>
-
+<p class="muted">एक ही Direct Link में 1 से 4 वीडियो जोड़ सकते हैं। ग्राहक एक लिंक खोलकर सभी चुने हुए वीडियो देख सकेगा।</p>
 <form id="directLinkForm">
 <label for="directVideoSelect">1 से 4 वीडियो चुनें</label>
 <select id="directVideoSelect" multiple size="6" required></select>
 <p class="muted">कंप्यूटर में Ctrl दबाकर अलग-अलग वीडियो चुनें। अधिकतम 4 वीडियो चुन सकते हैं।</p>
 <p id="selectedVideoCount" class="muted">चुने गए वीडियो: 0 / 4</p>
-
 <button id="createLinkBtn" class="full" type="submit">🔗 एक Direct Link बनाएँ</button>
 </form>
 
@@ -117,13 +111,11 @@ button.danger{background:#b91c1c}
 
 <label for="customCode">अपनी पसंद का Access Code (वैकल्पिक)</label>
 <input id="customCode" type="text" maxlength="32" pattern="[A-Za-z0-9-]{3,32}" autocomplete="off" placeholder="जैसे: 101 या ABC">
-
 <p class="muted">खाली छोड़ने पर सिस्टम अपने आप कोड बनाएगा। अपना कोड 3–32 अक्षरों का रखें; अंग्रेज़ी अक्षर, अंक और हाइफ़न इस्तेमाल करें। कोड बनाते समय अक्षर बड़े किए जाएँगे।</p>
 
 <label for="expiry">Expiry तारीख और समय (वैकल्पिक)</label>
 <input id="expiry" type="datetime-local">
 <p class="muted">समय आपके कंप्यूटर के स्थानीय समय के अनुसार चुना जाएगा। खाली छोड़ने पर कोड की समय-सीमा नहीं होगी।</p>
-
 <button id="generateBtn" class="full" type="submit">Generate Access Code</button>
 </form>
 
@@ -133,7 +125,6 @@ button.danger{background:#b91c1c}
 <p class="muted">इस कोड को अभी कॉपी करके सुरक्षित रख लें। पूरा कोड बाद में दोबारा नहीं दिखाया जाएगा।</p>
 <button id="copyCodeBtn" type="button">कोड कॉपी करें</button>
 </div>
-
 <button id="refreshBtn" class="secondary full" type="button">वीडियो और कोड की सूची Refresh करें</button>
 </section>
 
@@ -150,15 +141,10 @@ button.danger{background:#b91c1c}
 </main>
 
 <script type="module">
-import { createClient } from
-"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-const SUPABASE_URL =
-"https://wiwljnfcpcbjvvcewpye.supabase.co";
-
-const SUPABASE_ANON_KEY =
-"sb_publishable_gPr4GKX9xGVCMzDMYqqkrg_Chyj-GmH";
-
+const SUPABASE_URL = "https://wiwljnfcpcbjvvcewpye.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_gPr4GKX9xGVCMzDMYqqkrg_Chyj-GmH";
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const $ = id => document.getElementById(id);
@@ -194,9 +180,7 @@ async function copyText(value, successMessage) {
 }
 
 async function adminAction(body) {
-  const { data, error } = await supabase.functions.invoke(
-    "gallery-admin", { body }
-  );
+  const { data, error } = await supabase.functions.invoke("gallery-admin", { body });
   if (error) throw new Error(error.message || "Server अनुरोध असफल");
   if (!data) throw new Error("Server से जवाब नहीं मिला");
   if (data.error) throw new Error(data.error);
@@ -205,7 +189,6 @@ async function adminAction(body) {
 
 async function checkAdmin() {
   const { data: { session } } = await supabase.auth.getSession();
-
   if (!session) {
     form.classList.remove("hidden");
     adminArea.classList.add("hidden");
@@ -215,7 +198,6 @@ async function checkAdmin() {
   try {
     const data = await adminAction({ action: "check" });
     if (!data.success) throw new Error("Admin अनुमति नहीं मिली");
-
     form.classList.add("hidden");
     adminArea.classList.remove("hidden");
     $("adminEmail").textContent = "लॉगिन: " + (session.user.email || "");
@@ -231,28 +213,36 @@ async function checkAdmin() {
 }
 
 function updateSelectedCount() {
-  const selected = $("directVideoSelect").selectedOptions;
-  const count = [...selected].filter(o => o.value).length;
+  const count = $("directVideoSelect").selectedOptions.length;
   $("selectedVideoCount").textContent = "चुने गए वीडियो: " + count + " / 4";
 }
 
 $("directVideoSelect").addEventListener("change", () => {
   const select = $("directVideoSelect");
-  const selected = [...select.selectedOptions].filter(o => o.value);
-
+  const selected = [...select.selectedOptions];
   if (selected.length > 4) {
     selected[selected.length - 1].selected = false;
     setStatus("एक Direct Link में अधिकतम 4 वीडियो ही चुन सकते हैं।");
   }
-
   updateSelectedCount();
+});
+
+// अपलोड बॉक्स में चुनी गई फ़ाइलों की गिनती
+$("videoFile").addEventListener("change", () => {
+  const files = [...$("videoFile").files];
+  if (files.length > 4) {
+    alert("आप एक बार में अधिकतम 4 वीडियो ही चुन सकते हैं।");
+    $("videoFile").value = "";
+    $("uploadFileCount").textContent = "चुनी गई वीडियो: 0 / 4";
+    return;
+  }
+  $("uploadFileCount").textContent = "चुनी गई वीडियो: " + files.length + " / 4";
 });
 
 async function loadVideos() {
   const data = await adminAction({ action: "list-videos" });
   videos = data.videos || [];
 
-  // Access Code के लिए सामान्य single-select
   const codeSelect = $("videoSelect");
   codeSelect.replaceChildren();
 
@@ -261,7 +251,6 @@ async function loadVideos() {
   codeFirst.textContent = videos.length ? "वीडियो चुनें" : "कोई सक्रिय वीडियो नहीं मिला";
   codeSelect.append(codeFirst);
 
-  // Direct Link के लिए multiple-select
   const directSelect = $("directVideoSelect");
   directSelect.replaceChildren();
 
@@ -326,7 +315,6 @@ function renderVideos() {
     del.textContent = "🗑️ Delete वीडियो";
     del.addEventListener("click", () => deleteVideo(video.id, video.title, del));
     item.append(del);
-
     list.append(item);
   }
 }
@@ -398,7 +386,6 @@ function renderCodes() {
       deleteAccessCode(code.id, code.access_code, deleteButton)
     );
     item.append(deleteButton);
-
     list.append(item);
   }
 }
@@ -500,7 +487,6 @@ function renderDirectLinks() {
       deleteDirectLink(link.id, link.link_number, deleteButton)
     );
     item.append(deleteButton);
-
     list.append(item);
   }
 }
@@ -546,77 +532,154 @@ form.addEventListener("submit", async event => {
   }
 });
 
+// ==========================================
+// 1 से 4 वीडियो अपलोड करें और एक Direct Link बनाएँ
+// ==========================================
 $("uploadForm").addEventListener("submit", async event => {
   event.preventDefault();
   if (busy) return;
 
-  const title = $("videoTitle").value.trim();
+  const baseTitle = $("videoTitle").value.trim();
   const description = $("videoDescription").value.trim();
-  const file = $("videoFile").files[0];
+  const files = [...$("videoFile").files];
 
-  if (!title || !file) {
-    setStatus("वीडियो का नाम और फ़ाइल चुनें।");
+  if (!baseTitle || !files.length) {
+    setStatus("वीडियो का नाम और कम से कम एक वीडियो फ़ाइल चुनें।");
     return;
   }
 
-  if (!/\.(mp4|webm|mov|m4v)$/i.test(file.name)) {
-    setStatus("MP4, WebM, MOV या M4V फ़ाइल चुनें।");
+  if (files.length > 4) {
+    setStatus("एक बार में अधिकतम 4 वीडियो चुन सकते हैं।");
+    return;
+  }
+
+  for (const file of files) {
+    if (!/\.(mp4|webm|mov|m4v)$/i.test(file.name)) {
+      setStatus("सभी फ़ाइलें MP4, WebM, MOV या M4V होनी चाहिए।");
+      return;
+    }
+  }
+
+  if (files.length > 1 &&
+      !confirm("आपने " + files.length + " वीडियो चुने हैं। सभी अपलोड होंगे और उनके लिए एक ही Direct Link बनेगी। क्या आगे बढ़ें?")) {
     return;
   }
 
   busy = true;
   $("uploadBtn").disabled = true;
+  const uploadedVideoIds = [];
+  const uploadedTitles = [];
 
   try {
     await adminAction({ action: "check" });
-    setStatus("अपलोड की अनुमति बनाई जा रही है…");
 
-    const info = await adminAction({
-      action: "create-upload",
-      filename: file.name
-    });
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
 
-    if (!info.success || !info.storage_path || !info.token) {
-      throw new Error("Upload अनुमति नहीं मिली।");
-    }
+      // एक वीडियो पर नाम वही रहेगा जो ऊपर भरा गया है।
+      // कई वीडियो पर फ़ाइल का नाम भी जोड़ेंगे ताकि पहचान आसान रहे।
+      const fileBaseName = file.name.replace(/\.[^.]+$/, "");
+      const videoName = files.length === 1
+        ? baseTitle
+        : baseTitle + " - " + fileBaseName;
 
-    setStatus("वीडियो अपलोड हो रहा है…");
-
-    const { error } = await supabase.storage
-      .from("private-videos")
-      .uploadToSignedUrl(
-        info.storage_path, info.token, file,
-        { contentType: file.type || "video/mp4" }
+      setStatus(
+        "वीडियो " + (i + 1) + " / " + files.length +
+        " अपलोड हो रहा है: " + file.name
       );
 
-    if (error) throw error;
+      const info = await adminAction({
+        action: "create-upload",
+        filename: file.name
+      });
 
-    setStatus("वीडियो अपलोड हुआ, रिकॉर्ड सेव हो रहा है…");
+      if (!info.success || !info.storage_path || !info.token) {
+        throw new Error("वीडियो " + (i + 1) + " के लिए Upload अनुमति नहीं मिली।");
+      }
 
-    const saved = await adminAction({
-      action: "register-video",
-      title,
-      description,
-      storage_path: info.storage_path
+      const { error } = await supabase.storage
+        .from("private-videos")
+        .uploadToSignedUrl(
+          info.storage_path,
+          info.token,
+          file,
+          { contentType: file.type || "video/mp4" }
+        );
+
+      if (error) throw new Error(file.name + " अपलोड नहीं हुई: " + error.message);
+
+      setStatus(
+        "वीडियो " + (i + 1) + " अपलोड हो गई। रिकॉर्ड सेव हो रहा है…"
+      );
+
+      const saved = await adminAction({
+        action: "register-video",
+        title: videoName,
+        description,
+        storage_path: info.storage_path
+      });
+
+      if (!saved.success || !saved.video || !saved.video.id) {
+        throw new Error(file.name + " का वीडियो रिकॉर्ड सेव नहीं हुआ।");
+      }
+
+      uploadedVideoIds.push(saved.video.id);
+      uploadedTitles.push(saved.video.title || videoName);
+    }
+
+    // सभी वीडियो सफलतापूर्वक अपलोड होने के बाद एक ही Direct Link बनाएँ
+    setStatus("सभी वीडियो अपलोड हो गए। अब एक Direct Link बनाई जा रही है…");
+
+    const linkData = await adminAction({
+      action: "create-link",
+      video_ids: uploadedVideoIds
     });
 
-    if (!saved.success) throw new Error("वीडियो रिकॉर्ड सेव नहीं हुआ।");
+    if (!linkData.success || !linkData.link || !linkData.link.url) {
+      throw new Error("वीडियो अपलोड हो गए, लेकिन Direct Link नहीं बन पाई। नीचे की Direct Link सुविधा से लिंक बनाई जा सकती है।");
+    }
+
+    displayedNewLink = linkData.link.url;
+
+    $("newLinkTitle").textContent =
+      "वीडियो: " + (linkData.link.title || uploadedTitles.join(" + "));
+
+    $("newLinkNumber").textContent =
+      "Link No. " + (linkData.link.link_number ?? linkData.link.id ?? "—") +
+      " | कुल वीडियो: " + uploadedVideoIds.length;
+
+    $("newLinkUrl").textContent = displayedNewLink;
+    updateNewLinkCopyState(linkData.link);
+    $("newLinkResult").classList.remove("hidden");
 
     $("uploadForm").reset();
+    $("uploadFileCount").textContent = "चुनी गई वीडियो: 0 / 4";
+
     await refreshAll();
-    setStatus("✅ वीडियो अपलोड और सेव हो गया: " + saved.video.title);
+
+    setStatus(
+      "✅ " + uploadedVideoIds.length +
+      " वीडियो सफलतापूर्वक अपलोड हो गईं और उन सभी की एक Direct Link बन गई।"
+    );
+
   } catch (e) {
-    setStatus("❌ अपलोड असफल: " + e.message +
-      "\nयदि फ़ाइल पहले ही अपलोड हो गई हो, तो दोबारा अपलोड करने से पहले Storage जाँचें।");
+    setStatus(
+      "❌ प्रक्रिया में समस्या: " + e.message +
+      (uploadedVideoIds.length
+        ? "\nअब तक " + uploadedVideoIds.length +
+          " वीडियो अपलोड हो चुकी हैं। दोबारा अपलोड करने से पहले वीडियो सूची और Direct Links जाँचें।"
+        : "")
+    );
+    try {
+      await refreshAll();
+    } catch {}
   } finally {
     busy = false;
     $("uploadBtn").disabled = false;
   }
 });
 
-// ======================================
-// एक लिंक में 1 से 4 वीडियो जोड़ना
-// ======================================
+// नीचे वाला पुराना मैनुअल Direct Link विकल्प पहले जैसा
 $("directLinkForm").addEventListener("submit", async event => {
   event.preventDefault();
   if (busy) return;
@@ -629,14 +692,12 @@ $("directLinkForm").addEventListener("submit", async event => {
     setStatus("Direct Link बनाने के लिए कम से कम एक वीडियो चुनें।");
     return;
   }
-
   if (selectedIds.length > 4) {
     setStatus("एक Direct Link में अधिकतम 4 वीडियो चुन सकते हैं।");
     return;
   }
 
   const selectedTitles = selectedIds.map(videoTitle);
-
   if (!confirm(
     "क्या आप इन " + selectedIds.length + " वीडियो की एक Direct Link बनाना चाहते हैं?\n\n" +
     selectedTitles.map((title, i) => (i + 1) + ". " + title).join("\n")
@@ -648,7 +709,6 @@ $("directLinkForm").addEventListener("submit", async event => {
 
   try {
     setStatus("एक Direct Link में चुने हुए वीडियो जोड़े जा रहे हैं…");
-
     const data = await adminAction({
       action: "create-link",
       video_ids: selectedIds
@@ -659,19 +719,15 @@ $("directLinkForm").addEventListener("submit", async event => {
     }
 
     displayedNewLink = data.link.url;
-
     $("newLinkTitle").textContent =
       "वीडियो: " + (data.link.title || selectedTitles.join(" + "));
-
     $("newLinkNumber").textContent =
       "Link No. " + (data.link.link_number ?? data.link.id ?? "—") +
       " | कुल वीडियो: " + selectedIds.length;
-
     $("newLinkUrl").textContent = displayedNewLink;
     updateNewLinkCopyState(data.link);
     $("newLinkResult").classList.remove("hidden");
 
-    // अगली बार चयन खाली कर दें
     $("directVideoSelect").selectedIndex = -1;
     updateSelectedCount();
 
@@ -707,7 +763,6 @@ $("codeForm").addEventListener("submit", async event => {
 
   let expiresAt = null;
   const rawExpiry = $("expiry").value;
-
   if (rawExpiry) {
     const date = new Date(rawExpiry);
     if (Number.isNaN(date.getTime()) || date <= new Date()) {
@@ -725,7 +780,6 @@ $("codeForm").addEventListener("submit", async event => {
 
   try {
     setStatus("नया Access Code बनाया जा रहा है…");
-
     const data = await adminAction({
       action: "create-code",
       video_id: videoId,
@@ -761,14 +815,12 @@ async function deleteVideo(id, title, button) {
 
   const confirmed = confirm(
     `क्या आप "${title || "इस वीडियो"}" को हटाना चाहते हैं?\n\n` +
-    "इससे वीडियो निष्क्रिय होगा, उससे जुड़े Access Codes बंद होंगे " +
-    "और Storage फ़ाइल हटाने की कोशिश होगी। यह काम वापस नहीं किया जा सकता।"
+    "इससे वीडियो निष्क्रिय होगा, उससे जुड़े Access Codes बंद होंगे और Storage फ़ाइल हटाने की कोशिश होगी। यह काम वापस नहीं किया जा सकता।"
   );
   if (!confirmed) return;
 
   busy = true;
   button.disabled = true;
-
   try {
     setStatus("वीडियो हटाया जा रहा है…");
     const result = await adminAction({ action: "delete-video", video_id: id });
@@ -788,7 +840,6 @@ async function revokeCode(id, button) {
 
   busy = true;
   button.disabled = true;
-
   try {
     await adminAction({ action: "revoke-code", code_id: id });
     await refreshAll();
@@ -813,7 +864,6 @@ async function deleteDirectLink(id, linkNumber, button) {
 
   busy = true;
   button.disabled = true;
-
   try {
     setStatus("Direct Link का रिकॉर्ड Delete हो रहा है…");
     const result = await adminAction({ action: "delete-link", link_id: id });
@@ -839,7 +889,6 @@ async function deleteAccessCode(id, codeValue, button) {
 
   busy = true;
   button.disabled = true;
-
   try {
     setStatus("Access Code का रिकॉर्ड Delete हो रहा है…");
     const result = await adminAction({ action: "delete-code", code_id: id });
@@ -857,7 +906,6 @@ $("refreshLinksBtn").addEventListener("click", async () => {
   if (busy) return;
   busy = true;
   $("refreshLinksBtn").disabled = true;
-
   try {
     await loadDirectLinks();
     setStatus("Direct Links की सूची अपडेट हो गई।");
@@ -873,7 +921,6 @@ $("refreshBtn").addEventListener("click", async () => {
   if (busy) return;
   busy = true;
   $("refreshBtn").disabled = true;
-
   try {
     await refreshAll();
     setStatus("वीडियो, Access Code और Direct Links की सूची अपडेट हो गई।");
@@ -891,6 +938,7 @@ $("logout").addEventListener("click", async () => {
   $("uploadForm").reset();
   $("codeForm").reset();
   $("directLinkForm").reset();
+  $("uploadFileCount").textContent = "चुनी गई वीडियो: 0 / 4";
   $("newCodeResult").classList.add("hidden");
   $("newLinkResult").classList.add("hidden");
   displayedNewCode = "";
