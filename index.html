@@ -81,6 +81,21 @@
       margin-top: 22px;
     }
 
+    .video-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 18px;
+    }
+
+    .video-card h3 {
+      font-size: 17px;
+      margin: 4px 0 12px;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+
     video {
       display: block;
       width: 100%;
@@ -96,6 +111,17 @@
     }
 
     .small { font-size: 13px; }
+
+    .video-number {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1d4ed8;
+      border-radius: 20px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
   </style>
 </head>
 
@@ -123,7 +149,7 @@
       <div id="videoTitle"></div>
       <p id="videoDescription"></p>
 
-      <video id="videoPlayer" controls playsinline></video>
+      <div id="videoList"></div>
 
       <p class="small">
         सुरक्षा के लिए वीडियो लिंक सीमित समय तक ही काम करेगा।
@@ -144,99 +170,42 @@
     const submitBtn = document.getElementById("submitBtn");
     const message = document.getElementById("message");
     const videoArea = document.getElementById("videoArea");
-    const videoPlayer = document.getElementById("videoPlayer");
+    const videoList = document.getElementById("videoList");
     const backBtn = document.getElementById("backBtn");
 
     let directToken = null;
     let playbackSession = null;
+    let completedVideos = new Set();
+    let totalDirectVideos = 0;
     let completionSent = false;
 
-    function showVideo(result) {
-      document.getElementById("videoTitle").textContent =
-        result.title || "आपकी वीडियो";
-
-      document.getElementById("videoDescription").textContent =
-        result.description || "";
-
-      videoPlayer.src = result.videoUrl;
-      videoArea.style.display = "block";
-      form.style.display = "none";
-
-      videoPlayer.load();
-
-      videoPlayer.play().catch(() => {
-        message.textContent =
-          "वीडियो तैयार है। चलाने के लिए Play दबाएँ।";
+    // सभी वीडियो के प्लेयर हटाएँ और खाली करें।
+    function clearVideoPlayers() {
+      videoList.querySelectorAll("video").forEach((player) => {
+        player.pause();
+        player.removeAttribute("src");
+        player.load();
       });
-    }
 
-    function returnToCodePage() {
-      videoPlayer.pause();
-      videoPlayer.removeAttribute("src");
-      videoPlayer.load();
-
-      directToken = null;
-      playbackSession = null;
+      videoList.innerHTML = "";
+      completedVideos.clear();
+      totalDirectVideos = 0;
       completionSent = false;
-
-      videoArea.style.display = "none";
-      form.style.display = "block";
-      codeInput.value = "";
-      message.textContent = "";
-      codeInput.focus();
     }
 
-    backBtn.addEventListener("click", returnToCodePage);
-
-    // DIRECT LINK: URL में token होने पर वीडियो अपने आप खोलें।
-    async function openDirectLink(token) {
-      form.style.display = "none";
-      backBtn.style.display = "none";
-      message.textContent = "आपका वीडियो खोला जा रहा है...";
-
-      try {
-        const response = await fetch(API_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            action: "open",
-            token: token
-          })
-        });
-
-        const result = await response.json();
-
-        if (!response.ok || !result.success || !result.videoUrl) {
-          throw new Error(
-            result.error || "वीडियो लिंक नहीं खुल पाया।"
-          );
-        }
-
-        directToken = result.token;
-        playbackSession = result.playbackSession;
-        completionSent = false;
-
-        message.textContent = "वीडियो तैयार है।";
-        showVideo(result);
-
-      } catch (error) {
-        message.textContent =
-          error.message === "Failed to fetch"
-            ? "कनेक्शन नहीं हो पाया। इंटरनेट जाँचें।"
-            : error.message;
-      }
-    }
-
-    // वीडियो पूरा होने पर Admin को जानकारी भेजें।
-    videoPlayer.addEventListener("ended", async () => {
-      if (!directToken || !playbackSession || completionSent) {
+    // वीडियो समाप्त होने पर Direct Link का स्टेटस अपडेट करें।
+    async function markDirectLinkCompleted() {
+      if (
+        !directToken ||
+        !playbackSession ||
+        completionSent ||
+        completedVideos.size !== totalDirectVideos
+      ) {
         return;
       }
 
       completionSent = true;
-      message.textContent = "वीडियो पूरा हो गया।";
+      message.textContent = "सभी वीडियो पूरे हो गए। स्थिति अपडेट हो रही है...";
 
       try {
         const response = await fetch(API_URL, {
@@ -256,17 +225,166 @@
         if (!response.ok || !result.success) {
           completionSent = false;
           message.textContent =
-            "वीडियो पूरा हुआ, लेकिन स्थिति अपडेट नहीं हो सकी।";
+            "सभी वीडियो पूरे हुए, लेकिन स्थिति अपडेट नहीं हो सकी।";
           return;
         }
 
-        message.textContent = "वीडियो पूरा देखा गया। धन्यवाद!";
+        message.textContent =
+          "सभी वीडियो पूरे देख लिए गए। धन्यवाद!";
       } catch (error) {
         completionSent = false;
         message.textContent =
-          "वीडियो पूरा हुआ, लेकिन सर्वर से संपर्क नहीं हो पाया।";
+          "सभी वीडियो पूरे हुए, लेकिन सर्वर से संपर्क नहीं हो पाया।";
       }
-    });
+    }
+
+    // वीडियो की सूची दिखाएँ।
+    function showVideos(videos, isDirectLink = false) {
+      clearVideoPlayers();
+
+      if (!Array.isArray(videos) || videos.length === 0) {
+        throw new Error("कोई वीडियो उपलब्ध नहीं है।");
+      }
+
+      totalDirectVideos = isDirectLink ? videos.length : 0;
+
+      document.getElementById("videoTitle").textContent =
+        isDirectLink
+          ? "आपके लिए " + videos.length + " वीडियो"
+          : (videos[0].title || "आपकी वीडियो");
+
+      document.getElementById("videoDescription").textContent =
+        isDirectLink
+          ? ""
+          : (videos[0].description || "");
+
+      videos.forEach((video, index) => {
+        if (!video.videoUrl) {
+          throw new Error("वीडियो लिंक उपलब्ध नहीं है।");
+        }
+
+        const card = document.createElement("div");
+        card.className = "video-card";
+
+        const number = document.createElement("div");
+        number.className = "video-number";
+        number.textContent = "वीडियो " + (index + 1);
+
+        const heading = document.createElement("h3");
+        heading.textContent = video.title || "आपकी वीडियो";
+
+        const player = document.createElement("video");
+        player.controls = true;
+        player.playsInline = true;
+        player.preload = "metadata";
+        player.src = video.videoUrl;
+
+        card.appendChild(number);
+        card.appendChild(heading);
+        card.appendChild(player);
+
+        videoList.appendChild(card);
+
+        if (isDirectLink) {
+          player.addEventListener("ended", () => {
+            completedVideos.add(index);
+
+            message.textContent =
+              completedVideos.size + " / " +
+              totalDirectVideos + " वीडियो पूरे हुए।";
+
+            markDirectLinkCompleted();
+          });
+        }
+      });
+
+      videoArea.style.display = "block";
+      form.style.display = "none";
+    }
+
+    function showVideo(result) {
+      // Access Code के लिए पुराना single-video तरीका।
+      showVideos([{
+        title: result.title,
+        description: result.description,
+        videoUrl: result.videoUrl
+      }], false);
+    }
+
+    function returnToCodePage() {
+      clearVideoPlayers();
+
+      directToken = null;
+      playbackSession = null;
+
+      videoArea.style.display = "none";
+      form.style.display = "block";
+      codeInput.value = "";
+      message.textContent = "";
+      codeInput.focus();
+    }
+
+    backBtn.addEventListener("click", returnToCodePage);
+
+    // DIRECT LINK: URL में token होने पर वीडियो अपने आप खोलें।
+    async function openDirectLink(token) {
+      form.style.display = "none";
+      backBtn.style.display = "none";
+      message.textContent = "आपके वीडियो खोले जा रहे हैं...";
+
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            action: "open",
+            token: token
+          })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(
+            result.error || "वीडियो लिंक नहीं खुल पाया।"
+          );
+        }
+
+        // नया multi-video response।
+        // पुराने response में केवल videoUrl हो तो fallback।
+        let videos = [];
+
+        if (Array.isArray(result.videos) && result.videos.length > 0) {
+          videos = result.videos;
+        } else if (result.videoUrl) {
+          videos = [{
+            title: result.title,
+            description: result.description,
+            videoUrl: result.videoUrl
+          }];
+        }
+
+        if (videos.length === 0) {
+          throw new Error("इस लिंक में कोई वीडियो नहीं मिला।");
+        }
+
+        directToken = result.token;
+        playbackSession = result.playbackSession;
+
+        showVideos(videos, true);
+
+        message.textContent =
+          videos.length + " वीडियो तैयार हैं। अपनी पसंद का वीडियो चलाएँ।";
+
+      } catch (error) {
+        message.textContent =
+          error.message === "Failed to fetch"
+            ? "कनेक्शन नहीं हो पाया। इंटरनेट जाँचें।"
+            : error.message;
+      }
+    }
 
     // पुराना ACCESS CODE सिस्टम चालू रहेगा।
     form.addEventListener("submit", async (event) => {
@@ -280,13 +398,10 @@
       videoArea.style.display = "none";
       form.style.display = "block";
 
-      videoPlayer.pause();
-      videoPlayer.removeAttribute("src");
-      videoPlayer.load();
+      clearVideoPlayers();
 
       directToken = null;
       playbackSession = null;
-      completionSent = false;
 
       try {
         const response = await fetch(API_URL, {
