@@ -160,9 +160,20 @@
     <section class="section">
       <h2>🎞️ वीडियो सूची / वीडियो हटाएँ</h2>
       <p class="muted">
-        यहाँ सक्रिय वीडियो दिखेंगे। Delete करने पर वीडियो निष्क्रिय होगा,
+        यहाँ सक्रिय वीडियो दिखेंगे। एक वीडियो Delete करने पर वह निष्क्रिय होगा,
         उससे जुड़े पुराने Access Codes बंद होंगे और Storage फ़ाइल हटाने की कोशिश होगी।
       </p>
+
+      <button id="deleteAllVideosBtn" class="danger full" type="button">
+        🗑️ सभी वीडियो, Direct Links और Access Codes एक साथ Delete करें
+      </button>
+
+      <p class="muted">
+        इस बटन से सभी Direct Links, Access Codes, वीडियो रिकॉर्ड और
+        डेटाबेस में दर्ज वीडियो की Storage फ़ाइलें हटाई जाएँगी।
+        Admin Login सुरक्षित रहेगा।
+      </p>
+
       <div id="videoList"></div>
     </section>
 
@@ -896,6 +907,78 @@ async function deleteVideo(id, title, button) {
   }
 }
 
+// सभी वीडियो, Direct Links और Access Codes एक साथ Delete करना
+async function deleteAllVideos() {
+  if (busy) return;
+
+  const confirmed = confirm(
+    "⚠️ क्या आप सचमुच पूरा वीडियो डेटा Delete करना चाहते हैं?\n\n" +
+    "इससे सभी Direct Links, सभी Access Codes और सभी वीडियो रिकॉर्ड हटेंगे।\n" +
+    "Storage में दर्ज सभी वीडियो फ़ाइलें भी हटाई जाएँगी।\n\n" +
+    "Admin Login और Upload सिस्टम सुरक्षित रहेंगे।\n\n" +
+    "यह कार्रवाई वापस नहीं की जा सकती।"
+  );
+
+  if (!confirmed) return;
+
+  busy = true;
+  $("deleteAllVideosBtn").disabled = true;
+  $("deleteAllLinksBtn").disabled = true;
+  $("refreshLinksBtn").disabled = true;
+  $("refreshBtn").disabled = true;
+  $("uploadBtn").disabled = true;
+  $("generateBtn").disabled = true;
+
+  try {
+    setStatus(
+      "सभी Direct Links, Access Codes और वीडियो हटाए जा रहे हैं। कृपया पेज बंद न करें…"
+    );
+
+    const result = await adminAction({
+      action: "delete-all-videos"
+    });
+
+    displayedNewLink = "";
+    displayedNewCode = "";
+
+    $("newLinkResult").classList.add("hidden");
+    $("newCodeResult").classList.add("hidden");
+
+    await refreshAll();
+
+    setStatus(
+      "✅ पूरा वीडियो डेटा साफ हो गया।\n\n" +
+      "हटाए गए वीडियो रिकॉर्ड: " + (result.deleted_videos ?? 0) + "\n" +
+      "हटाई गई Storage फ़ाइलें: " + (result.deleted_storage_files ?? 0) + "\n\n" +
+      (result.message || "सभी Direct Links, Access Codes और वीडियो रिकॉर्ड हटा दिए गए हैं।") +
+      "\n\nAdmin Login और Upload सिस्टम सुरक्षित हैं।"
+    );
+
+  } catch (e) {
+    setStatus(
+      "❌ पूरा डेटा साफ करने में समस्या आई:\n" + e.message +
+      "\n\nकृपया सूची Refresh करके जाँचें कि कौन-सा डेटा अभी बाकी है।"
+    );
+
+    try {
+      await refreshAll();
+    } catch (_) {
+      // मुख्य त्रुटि दिखाई जाएगी
+    }
+
+  } finally {
+    busy = false;
+    $("deleteAllVideosBtn").disabled = false;
+    $("deleteAllLinksBtn").disabled = false;
+    $("refreshLinksBtn").disabled = false;
+    $("refreshBtn").disabled = false;
+    $("uploadBtn").disabled = false;
+    $("generateBtn").disabled = false;
+  }
+}
+
+$("deleteAllVideosBtn").addEventListener("click", deleteAllVideos);
+
 async function revokeCode(id, button) {
   if (busy) return;
   if (!confirm("क्या आप इस Access Code को स्थायी रूप से बंद करना चाहते हैं?")) {
@@ -966,12 +1049,6 @@ async function deleteAllDirectLinks() {
   );
 
   if (!confirmed) return;
-
-  const secondConfirm = confirm(
-    "अंतिम पुष्टि:\n\nक्या सभी Direct Links के रिकॉर्ड हमेशा के लिए Delete कर दें?"
-  );
-
-  if (!secondConfirm) return;
 
   busy = true;
   $("deleteAllLinksBtn").disabled = true;
