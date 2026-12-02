@@ -1,153 +1,256 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Private Video Gallery — Admin</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;padding:18px;background:#f1f5f9;color:#172033;font-family:Arial,sans-serif}
-.card{max-width:720px;margin:20px auto;padding:24px;background:white;border-radius:16px;box-shadow:0 8px 30px #0f172a14}
-h1{font-size:25px;margin-top:0}
-h2{font-size:20px;margin-top:0}
-label{display:block;margin:15px 0 7px;font-weight:600}
-input,textarea,select{display:block;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;background:white;font:inherit}
-textarea{min-height:75px;resize:vertical}
-button{padding:12px 15px;margin-top:14px;border:0;border-radius:8px;background:#166534;color:white;font-size:15px;cursor:pointer}
-button:disabled{opacity:.6;cursor:wait}
-button.secondary{background:#475569}
-button.danger{background:#b91c1c}
-.full{width:100%}
-.section{margin-top:24px;padding-top:22px;border-top:1px solid #e2e8f0}
-.hidden{display:none!important}
-#status{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
-.muted{color:#64748b;font-size:14px;line-height:1.5}
-.result{padding:14px;margin-top:14px;border:1px solid #bbf7d0;border-radius:10px;background:#f0fdf4;overflow-wrap:anywhere}
-.code-text{font-family:monospace;font-size:17px;font-weight:bold}
-.item{border:1px solid #e2e8f0;border-radius:10px;padding:14px;margin-top:12px;overflow-wrap:anywhere}
-.item p{margin:7px 0;line-height:1.5}
-.item button{margin-right:6px}
-.link-url{display:block;margin-top:8px;padding:10px;background:#f1f5f9;border-radius:7px;overflow-wrap:anywhere;font-size:13px}
-.used-link{display:inline-block;margin-top:14px;padding:10px 14px;background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;border-radius:8px;font-weight:bold}
-#directVideoSelect{min-height:150px}
-@media(max-width:520px){body{padding:10px}.card{padding:17px}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Private Video Gallery — Admin</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 18px; background: #f1f5f9;
+      color: #172033; font-family: Arial, sans-serif;
+    }
+    .card {
+      max-width: 720px; margin: 20px auto; padding: 24px;
+      background: white; border-radius: 16px;
+      box-shadow: 0 8px 30px #0f172a14;
+    }
+    h1 { font-size: 25px; margin-top: 0; }
+    h2 { font-size: 20px; margin-top: 0; }
+    label { display: block; margin: 15px 0 7px; font-weight: 600; }
+    input, textarea, select {
+      display: block; width: 100%; padding: 12px;
+      border: 1px solid #cbd5e1; border-radius: 8px;
+      background: white; font: inherit;
+    }
+    textarea { min-height: 75px; resize: vertical; }
+    button {
+      padding: 12px 15px; margin-top: 14px;
+      border: 0; border-radius: 8px; background: #166534;
+      color: white; font-size: 15px; cursor: pointer;
+    }
+    button:disabled { opacity: .6; cursor: wait; }
+    button.secondary { background: #475569; }
+    button.danger { background: #b91c1c; }
+    .full { width: 100%; }
+    .section {
+      margin-top: 24px; padding-top: 22px;
+      border-top: 1px solid #e2e8f0;
+    }
+    .hidden { display: none !important; }
+    #status {
+      white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5;
+    }
+    .muted { color: #64748b; font-size: 14px; line-height: 1.5; }
+    .result {
+      padding: 14px; margin-top: 14px;
+      border: 1px solid #bbf7d0; border-radius: 10px;
+      background: #f0fdf4; overflow-wrap: anywhere;
+    }
+    .code-text { font-family: monospace; font-size: 17px; font-weight: bold; }
+    .item {
+      border: 1px solid #e2e8f0; border-radius: 10px;
+      padding: 14px; margin-top: 12px; overflow-wrap: anywhere;
+    }
+    .item p { margin: 7px 0; line-height: 1.5; }
+    .item button { margin-right: 6px; }
+    .link-url {
+      display: block; margin-top: 8px; padding: 10px;
+      background: #f1f5f9; border-radius: 7px;
+      overflow-wrap: anywhere; font-size: 13px;
+    }
+    .used-link {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      font-weight: bold;
+    }
+    .video-slot {
+      margin-top: 13px;
+      padding: 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+    .video-slot label { margin-top: 0; }
+    .video-slot input { background: white; }
+  </style>
 </head>
 <body>
 <main class="card">
-<h1>🔐 Private Video Gallery</h1>
-<p class="muted">सुरक्षित Admin Panel</p>
+  <h1>🔐 Private Video Gallery</h1>
+  <p class="muted">सुरक्षित Admin Panel</p>
 
-<form id="loginForm">
-<label for="email">ईमेल</label>
-<input id="email" type="email" autocomplete="username" required placeholder="Admin email">
-<label for="password">पासवर्ड</label>
-<input id="password" type="password" autocomplete="current-password" required placeholder="पासवर्ड">
-<button id="loginBtn" class="full" type="submit">Login करें</button>
-</form>
+  <form id="loginForm">
+    <label for="email">ईमेल</label>
+    <input id="email" type="email" autocomplete="username"
+      required placeholder="Admin email">
 
-<section id="adminArea" class="hidden">
-<h2>Admin Login सफल ✅</h2>
-<p id="adminEmail" class="muted"></p>
+    <label for="password">पासवर्ड</label>
+    <input id="password" type="password"
+      autocomplete="current-password" required placeholder="पासवर्ड">
 
-<section class="section">
-<h2>🎬 नया वीडियो अपलोड करें</h2>
-<form id="uploadForm">
-<label for="videoTitle">वीडियो का नाम</label>
-<input id="videoTitle" required maxlength="150" placeholder="जैसे: मेरी वीडियो">
+    <button id="loginBtn" class="full" type="submit">Login करें</button>
+  </form>
 
-<label for="videoDescription">वीडियो का विवरण</label>
-<textarea id="videoDescription" maxlength="2000" placeholder="विवरण (वैकल्पिक)"></textarea>
+  <section id="adminArea" class="hidden">
+    <h2>Admin Login सफल ✅</h2>
+    <p id="adminEmail" class="muted"></p>
 
-<label for="videoFile">कंप्यूटर से वीडियो चुनें (अधिकतम 4)</label>
-<input id="videoFile" type="file" accept=".mp4,.webm,.mov,.m4v" multiple required>
-<p id="uploadFileCount" class="muted">चुनी गई वीडियो: 0 / 4</p>
-<p class="muted">एक ही Choose File बटन से 1 से 4 वीडियो चुनें। कई वीडियो चुनने के लिए कंप्यूटर में Ctrl दबाकर फ़ाइलें चुनें।</p>
+    <section class="section">
+      <h2>🎬 नया वीडियो अपलोड करें</h2>
 
-<button id="uploadBtn" class="full" type="submit">वीडियो अपलोड करें</button>
-</form>
-</section>
+      <form id="uploadForm">
+        <label for="videoTitle">वीडियो का नाम</label>
+        <input id="videoTitle" required maxlength="150"
+          placeholder="जैसे: मेरी वीडियो">
 
-<section class="section">
-<h2>🎞️ वीडियो सूची / वीडियो हटाएँ</h2>
-<p class="muted">यहाँ सक्रिय वीडियो दिखेंगे। Delete करने पर वीडियो निष्क्रिय होगा, उससे जुड़े पुराने Access Codes बंद होंगे और Storage फ़ाइल हटाने की कोशिश होगी।</p>
-<div id="videoList"></div>
-</section>
+        <label for="videoDescription">वीडियो का विवरण</label>
+        <textarea id="videoDescription" maxlength="2000"
+          placeholder="विवरण (वैकल्पिक)"></textarea>
 
-<section class="section">
-<h2>🔗 नया Direct Video Link बनाएँ</h2>
-<p class="muted">एक ही Direct Link में 1 से 4 वीडियो जोड़ सकते हैं। ग्राहक एक लिंक खोलकर सभी चुने हुए वीडियो देख सकेगा।</p>
-<form id="directLinkForm">
-<label for="directVideoSelect">1 से 4 वीडियो चुनें</label>
-<select id="directVideoSelect" multiple size="6" required></select>
-<p class="muted">कंप्यूटर में Ctrl दबाकर अलग-अलग वीडियो चुनें। अधिकतम 4 वीडियो चुन सकते हैं।</p>
-<p id="selectedVideoCount" class="muted">चुने गए वीडियो: 0 / 4</p>
-<button id="createLinkBtn" class="full" type="submit">🔗 एक Direct Link बनाएँ</button>
-</form>
+        <p class="muted">
+          नीचे चार अलग-अलग बटन हैं। आप इनमें से एक, दो, तीन या चार वीडियो चुन सकते हैं।
+          खाली छोड़े गए बटन इस्तेमाल नहीं होंगे।
+        </p>
 
-<div id="newLinkResult" class="result hidden">
-<strong>✅ Direct Video Link बन गई</strong>
-<p id="newLinkTitle"></p>
-<p id="newLinkNumber" class="muted"></p>
-<div id="newLinkUrl" class="link-url"></div>
-<button id="copyLinkBtn" type="button">लिंक कॉपी करें</button>
-</div>
-</section>
+        <div class="video-slot">
+          <label for="videoFile1">वीडियो 1 चुनें</label>
+          <input id="videoFile1" type="file"
+            accept=".mp4,.webm,.mov,.m4v">
+        </div>
 
-<section class="section">
-<h2>📋 सभी Direct Video Links</h2>
-<p class="muted">यहाँ लिंक नंबर, वीडियो का नाम, बनने का समय, पहली बार खुलने का समय और वीडियो पूरा होने का समय दिखेगा। हर लिंक का रिकॉर्ड Delete किया जा सकता है।</p>
-<button id="refreshLinksBtn" class="secondary full" type="button">Direct Links Refresh करें</button>
-<div id="directLinksList"></div>
-</section>
+        <div class="video-slot">
+          <label for="videoFile2">वीडियो 2 चुनें</label>
+          <input id="videoFile2" type="file"
+            accept=".mp4,.webm,.mov,.m4v">
+        </div>
 
-<section class="section">
-<h2>🔑 नया Access Code बनाएँ</h2>
-<form id="codeForm">
-<label for="videoSelect">वीडियो चुनें</label>
-<select id="videoSelect" required>
-<option value="">पहले वीडियो सूची लोड करें</option>
-</select>
+        <div class="video-slot">
+          <label for="videoFile3">वीडियो 3 चुनें</label>
+          <input id="videoFile3" type="file"
+            accept=".mp4,.webm,.mov,.m4v">
+        </div>
 
-<label for="customCode">अपनी पसंद का Access Code (वैकल्पिक)</label>
-<input id="customCode" type="text" maxlength="32" pattern="[A-Za-z0-9-]{3,32}" autocomplete="off" placeholder="जैसे: 101 या ABC">
-<p class="muted">खाली छोड़ने पर सिस्टम अपने आप कोड बनाएगा। अपना कोड 3–32 अक्षरों का रखें; अंग्रेज़ी अक्षर, अंक और हाइफ़न इस्तेमाल करें। कोड बनाते समय अक्षर बड़े किए जाएँगे।</p>
+        <div class="video-slot">
+          <label for="videoFile4">वीडियो 4 चुनें</label>
+          <input id="videoFile4" type="file"
+            accept=".mp4,.webm,.mov,.m4v">
+        </div>
 
-<label for="expiry">Expiry तारीख और समय (वैकल्पिक)</label>
-<input id="expiry" type="datetime-local">
-<p class="muted">समय आपके कंप्यूटर के स्थानीय समय के अनुसार चुना जाएगा। खाली छोड़ने पर कोड की समय-सीमा नहीं होगी।</p>
-<button id="generateBtn" class="full" type="submit">Generate Access Code</button>
-</form>
+        <button id="uploadBtn" class="full" type="submit">
+          📤 चुने हुए वीडियो अपलोड करें और एक Direct Link बनाएँ
+        </button>
+      </form>
 
-<div id="newCodeResult" class="result hidden">
-<strong>✅ नया Access Code</strong>
-<p id="newCode" class="code-text"></p>
-<p class="muted">इस कोड को अभी कॉपी करके सुरक्षित रख लें। पूरा कोड बाद में दोबारा नहीं दिखाया जाएगा।</p>
-<button id="copyCodeBtn" type="button">कोड कॉपी करें</button>
-</div>
-<button id="refreshBtn" class="secondary full" type="button">वीडियो और कोड की सूची Refresh करें</button>
-</section>
+      <div id="newLinkResult" class="result hidden">
+        <strong>✅ एक Direct Video Link बन गई</strong>
+        <p id="newLinkTitle"></p>
+        <p id="newLinkNumber" class="muted"></p>
+        <div id="newLinkUrl" class="link-url"></div>
+        <button id="copyLinkBtn" type="button">लिंक कॉपी करें</button>
+      </div>
+    </section>
 
-<section class="section">
-<h2>📋 Access Code की सूची</h2>
-<p class="muted">यहाँ Access Code, संबंधित वीडियो, स्थिति और समय दिखाया जाएगा। इस्तेमाल हो चुके और पुराने कोड भी Delete किए जा सकते हैं।</p>
-<div id="codeList"></div>
-</section>
+    <section class="section">
+      <h2>🎞️ वीडियो सूची / वीडियो हटाएँ</h2>
+      <p class="muted">
+        यहाँ सक्रिय वीडियो दिखेंगे। Delete करने पर वीडियो निष्क्रिय होगा,
+        उससे जुड़े पुराने Access Codes बंद होंगे और Storage फ़ाइल हटाने की कोशिश होगी।
+      </p>
+      <div id="videoList"></div>
+    </section>
 
-<button id="logout" class="secondary full" type="button">Logout</button>
-</section>
+    <section class="section">
+      <h2>📋 सभी Direct Video Links</h2>
+      <p class="muted">
+        यहाँ लिंक नंबर, वीडियो का नाम, बनने का समय,
+        पहली बार खुलने का समय और वीडियो पूरा होने का समय दिखेगा।
+        हर लिंक का रिकॉर्ड Delete किया जा सकता है।
+      </p>
+      <button id="refreshLinksBtn" class="secondary full" type="button">
+        Direct Links Refresh करें
+      </button>
+      <div id="directLinksList"></div>
+    </section>
 
-<p id="status" role="status" aria-live="polite"></p>
+    <section class="section">
+      <h2>🔑 नया Access Code बनाएँ</h2>
+      <form id="codeForm">
+        <label for="videoSelect">वीडियो चुनें</label>
+        <select id="videoSelect" required>
+          <option value="">पहले वीडियो सूची लोड करें</option>
+        </select>
+
+        <label for="customCode">अपनी पसंद का Access Code (वैकल्पिक)</label>
+        <input id="customCode" type="text" maxlength="32"
+          pattern="[A-Za-z0-9-]{3,32}" autocomplete="off"
+          placeholder="जैसे: 101 या ABC">
+        <p class="muted">
+          खाली छोड़ने पर सिस्टम अपने आप कोड बनाएगा। अपना कोड 3–32 अक्षरों का रखें;
+          अंग्रेज़ी अक्षर, अंक और हाइफ़न इस्तेमाल करें। कोड बनाते समय अक्षर बड़े किए जाएँगे।
+        </p>
+
+        <label for="expiry">Expiry तारीख और समय (वैकल्पिक)</label>
+        <input id="expiry" type="datetime-local">
+        <p class="muted">
+          समय आपके कंप्यूटर के स्थानीय समय के अनुसार चुना जाएगा।
+          खाली छोड़ने पर कोड की समय-सीमा नहीं होगी।
+        </p>
+
+        <button id="generateBtn" class="full" type="submit">
+          Generate Access Code
+        </button>
+      </form>
+
+      <div id="newCodeResult" class="result hidden">
+        <strong>✅ नया Access Code</strong>
+        <p id="newCode" class="code-text"></p>
+        <p class="muted">
+          इस कोड को अभी कॉपी करके सुरक्षित रख लें।
+          पूरा कोड बाद में दोबारा नहीं दिखाया जाएगा।
+        </p>
+        <button id="copyCodeBtn" type="button">कोड कॉपी करें</button>
+      </div>
+
+      <button id="refreshBtn" class="secondary full" type="button">
+        वीडियो और कोड की सूची Refresh करें
+      </button>
+    </section>
+
+    <section class="section">
+      <h2>📋 Access Code की सूची</h2>
+      <p class="muted">
+        यहाँ Access Code, संबंधित वीडियो, स्थिति और समय दिखाया जाएगा।
+        इस्तेमाल हो चुके और पुराने कोड भी Delete किए जा सकते हैं।
+      </p>
+      <div id="codeList"></div>
+    </section>
+
+    <button id="logout" class="secondary full" type="button">Logout</button>
+  </section>
+
+  <p id="status" role="status" aria-live="polite"></p>
 </main>
 
 <script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { createClient } from
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-const SUPABASE_URL = "https://wiwljnfcpcbjvvcewpye.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_gPr4GKX9xGVCMzDMYqqkrg_Chyj-GmH";
+const SUPABASE_URL =
+  "https://wiwljnfcpcbjvvcewpye.supabase.co";
+
+const SUPABASE_ANON_KEY =
+  "sb_publishable_gPr4GKX9xGVCMzDMYqqkrg_Chyj-GmH";
+
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-const $ = id => document.getElementById(id);
+const $ = (id) => document.getElementById(id);
 const form = $("loginForm");
 const adminArea = $("adminArea");
 const status = $("status");
@@ -180,8 +283,13 @@ async function copyText(value, successMessage) {
 }
 
 async function adminAction(body) {
-  const { data, error } = await supabase.functions.invoke("gallery-admin", { body });
-  if (error) throw new Error(error.message || "Server अनुरोध असफल");
+  const { data, error } = await supabase.functions.invoke(
+    "gallery-admin", { body }
+  );
+
+  if (error) {
+    throw new Error(error.message || "Server अनुरोध असफल");
+  }
   if (!data) throw new Error("Server से जवाब नहीं मिला");
   if (data.error) throw new Error(data.error);
   return data;
@@ -189,6 +297,7 @@ async function adminAction(body) {
 
 async function checkAdmin() {
   const { data: { session } } = await supabase.auth.getSession();
+
   if (!session) {
     form.classList.remove("hidden");
     adminArea.classList.add("hidden");
@@ -198,6 +307,7 @@ async function checkAdmin() {
   try {
     const data = await adminAction({ action: "check" });
     if (!data.success) throw new Error("Admin अनुमति नहीं मिली");
+
     form.classList.add("hidden");
     adminArea.classList.remove("hidden");
     $("adminEmail").textContent = "लॉगिन: " + (session.user.email || "");
@@ -212,69 +322,26 @@ async function checkAdmin() {
   }
 }
 
-function updateSelectedCount() {
-  const count = $("directVideoSelect").selectedOptions.length;
-  $("selectedVideoCount").textContent = "चुने गए वीडियो: " + count + " / 4";
-}
-
-$("directVideoSelect").addEventListener("change", () => {
-  const select = $("directVideoSelect");
-  const selected = [...select.selectedOptions];
-  if (selected.length > 4) {
-    selected[selected.length - 1].selected = false;
-    setStatus("एक Direct Link में अधिकतम 4 वीडियो ही चुन सकते हैं।");
-  }
-  updateSelectedCount();
-});
-
-// अपलोड बॉक्स में चुनी गई फ़ाइलों की गिनती
-$("videoFile").addEventListener("change", () => {
-  const files = [...$("videoFile").files];
-  if (files.length > 4) {
-    alert("आप एक बार में अधिकतम 4 वीडियो ही चुन सकते हैं।");
-    $("videoFile").value = "";
-    $("uploadFileCount").textContent = "चुनी गई वीडियो: 0 / 4";
-    return;
-  }
-  $("uploadFileCount").textContent = "चुनी गई वीडियो: " + files.length + " / 4";
-});
-
 async function loadVideos() {
   const data = await adminAction({ action: "list-videos" });
   videos = data.videos || [];
 
-  const codeSelect = $("videoSelect");
-  codeSelect.replaceChildren();
+  const select = $("videoSelect");
+  select.replaceChildren();
 
-  const codeFirst = document.createElement("option");
-  codeFirst.value = "";
-  codeFirst.textContent = videos.length ? "वीडियो चुनें" : "कोई सक्रिय वीडियो नहीं मिला";
-  codeSelect.append(codeFirst);
-
-  const directSelect = $("directVideoSelect");
-  directSelect.replaceChildren();
+  const first = document.createElement("option");
+  first.value = "";
+  first.textContent = videos.length
+    ? "वीडियो चुनें" : "कोई सक्रिय वीडियो नहीं मिला";
+  select.append(first);
 
   for (const video of videos) {
-    const option1 = document.createElement("option");
-    option1.value = video.id;
-    option1.textContent = video.title;
-    codeSelect.append(option1);
-
-    const option2 = document.createElement("option");
-    option2.value = video.id;
-    option2.textContent = video.title;
-    directSelect.append(option2);
-  }
-
-  if (!videos.length) {
     const option = document.createElement("option");
-    option.value = "";
-    option.textContent = "कोई सक्रिय वीडियो नहीं मिला";
-    option.disabled = true;
-    directSelect.append(option);
+    option.value = video.id;
+    option.textContent = video.title;
+    select.append(option);
   }
 
-  updateSelectedCount();
   renderVideos();
 }
 
@@ -315,6 +382,7 @@ function renderVideos() {
     del.textContent = "🗑️ Delete वीडियो";
     del.addEventListener("click", () => deleteVideo(video.id, video.title, del));
     item.append(del);
+
     list.append(item);
   }
 }
@@ -345,14 +413,17 @@ function renderCodes() {
 
     const accessCodeText = document.createElement("p");
     accessCodeText.className = "code-text";
-    accessCodeText.textContent = "Access Code: " + (code.access_code || "पुराना कोड");
+    accessCodeText.textContent =
+      "Access Code: " + (code.access_code || "पुराना कोड");
     item.append(accessCodeText);
 
     const state = document.createElement("p");
     let label = "सक्रिय";
     if (code.is_revoked) label = "बंद किया गया";
     else if (code.used_at) label = "इस्तेमाल हो चुका";
-    else if (code.expires_at && new Date(code.expires_at) <= new Date()) label = "समाप्त";
+    else if (code.expires_at && new Date(code.expires_at) <= new Date()) {
+      label = "समाप्त";
+    }
     state.textContent = "स्थिति: " + label;
     item.append(state);
 
@@ -361,7 +432,8 @@ function renderCodes() {
     item.append(created);
 
     const expiry = document.createElement("p");
-    expiry.textContent = "Expiry: " + (code.expires_at ? formatDate(code.expires_at) : "कोई समय-सीमा नहीं");
+    expiry.textContent = "Expiry: " +
+      (code.expires_at ? formatDate(code.expires_at) : "कोई समय-सीमा नहीं");
     item.append(expiry);
 
     const used = document.createElement("p");
@@ -386,17 +458,23 @@ function renderCodes() {
       deleteAccessCode(code.id, code.access_code, deleteButton)
     );
     item.append(deleteButton);
+
     list.append(item);
   }
 }
 
 function linkStatus(statusValue) {
   switch (statusValue) {
-    case "unused": return "अभी तक नहीं खुली";
-    case "opened": return "खुली है — वीडियो पूरा नहीं हुआ";
-    case "incomplete": return "वीडियो अधूरा रहा";
-    case "watched": return "वीडियो पूरा हुआ";
-    default: return statusValue || "अज्ञात";
+    case "unused":
+      return "अभी तक नहीं खुली";
+    case "opened":
+      return "खुली है — वीडियो पूरा नहीं हुआ";
+    case "incomplete":
+      return "वीडियो अधूरा रहा";
+    case "watched":
+      return "वीडियो पूरा हुआ";
+    default:
+      return statusValue || "अज्ञात";
   }
 }
 
@@ -406,6 +484,7 @@ function updateNewLinkCopyState(link) {
 
   if (link && link.status !== "unused") {
     button.classList.add("hidden");
+
     if (!usedLabel) {
       usedLabel = document.createElement("span");
       usedLabel.id = "newLinkUsedLabel";
@@ -436,12 +515,19 @@ function renderDirectLinks() {
     item.className = "item";
 
     const number = document.createElement("strong");
-    number.textContent = "Link No. " + (link.link_number ?? link.id ?? "—");
+    number.textContent =
+      "Link No. " + (link.link_number ?? link.id ?? "—");
     item.append(number);
 
     const title = document.createElement("p");
     title.textContent = "वीडियो का नाम: " + (link.title || "वीडियो उपलब्ध नहीं");
     item.append(title);
+
+    if (link.video_count) {
+      const count = document.createElement("p");
+      count.textContent = "कुल वीडियो: " + link.video_count;
+      item.append(count);
+    }
 
     const state = document.createElement("p");
     state.textContent = "स्थिति: " + linkStatus(link.status);
@@ -487,6 +573,7 @@ function renderDirectLinks() {
       deleteDirectLink(link.id, link.link_number, deleteButton)
     );
     item.append(deleteButton);
+
     list.append(item);
   }
 }
@@ -497,20 +584,24 @@ async function loadDirectLinks() {
   renderDirectLinks();
 
   if (displayedNewLink) {
-    const currentLink = directLinks.find(link => link.url === displayedNewLink);
+    const currentLink = directLinks.find(
+      link => link.url === displayedNewLink
+    );
     if (currentLink) updateNewLinkCopyState(currentLink);
   }
 }
 
 async function refreshAll() {
   await loadVideos();
+
   const data = await adminAction({ action: "list-codes" });
   accessCodes = data.codes || [];
   renderCodes();
+
   await loadDirectLinks();
 }
 
-form.addEventListener("submit", async event => {
+form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (busy) return;
   busy = true;
@@ -522,6 +613,7 @@ form.addEventListener("submit", async event => {
       password: $("password").value
     });
     if (error) throw error;
+
     const ok = await checkAdmin();
     if (!ok) await supabase.auth.signOut();
   } catch (e) {
@@ -532,60 +624,65 @@ form.addEventListener("submit", async event => {
   }
 });
 
-// ==========================================
-// 1 से 4 वीडियो अपलोड करें और एक Direct Link बनाएँ
-// ==========================================
-$("uploadForm").addEventListener("submit", async event => {
+$("uploadForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   if (busy) return;
 
   const baseTitle = $("videoTitle").value.trim();
   const description = $("videoDescription").value.trim();
-  const files = [...$("videoFile").files];
 
-  if (!baseTitle || !files.length) {
-    setStatus("वीडियो का नाम और कम से कम एक वीडियो फ़ाइल चुनें।");
-    return;
-  }
+  const selectedFiles = [];
 
-  if (files.length > 4) {
-    setStatus("एक बार में अधिकतम 4 वीडियो चुन सकते हैं।");
-    return;
-  }
+  for (let i = 1; i <= 4; i++) {
+    const input = $("videoFile" + i);
+    const file = input.files[0];
 
-  for (const file of files) {
-    if (!/\.(mp4|webm|mov|m4v)$/i.test(file.name)) {
-      setStatus("सभी फ़ाइलें MP4, WebM, MOV या M4V होनी चाहिए।");
-      return;
+    if (file) {
+      if (!/\.(mp4|webm|mov|m4v)$/i.test(file.name)) {
+        setStatus("वीडियो " + i + " में गलत फ़ाइल है। MP4, WebM, MOV या M4V चुनें।");
+        return;
+      }
+
+      selectedFiles.push({ file, slot: i });
     }
   }
 
-  if (files.length > 1 &&
-      !confirm("आपने " + files.length + " वीडियो चुने हैं। सभी अपलोड होंगे और उनके लिए एक ही Direct Link बनेगी। क्या आगे बढ़ें?")) {
+  if (!baseTitle) {
+    setStatus("वीडियो का नाम लिखें।");
+    return;
+  }
+
+  if (!selectedFiles.length) {
+    setStatus("कम से कम एक वीडियो चुनें।");
+    return;
+  }
+
+  if (!confirm(
+    selectedFiles.length + " वीडियो अपलोड करके एक ही Direct Link बनाई जाएगी। क्या आगे बढ़ें?"
+  )) {
     return;
   }
 
   busy = true;
   $("uploadBtn").disabled = true;
+  $("newLinkResult").classList.add("hidden");
+
   const uploadedVideoIds = [];
   const uploadedTitles = [];
 
   try {
     await adminAction({ action: "check" });
 
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
+    for (let index = 0; index < selectedFiles.length; index++) {
+      const { file, slot } = selectedFiles[index];
 
-      // एक वीडियो पर नाम वही रहेगा जो ऊपर भरा गया है।
-      // कई वीडियो पर फ़ाइल का नाम भी जोड़ेंगे ताकि पहचान आसान रहे।
-      const fileBaseName = file.name.replace(/\.[^.]+$/, "");
-      const videoName = files.length === 1
+      const title = selectedFiles.length === 1
         ? baseTitle
-        : baseTitle + " - " + fileBaseName;
+        : baseTitle + " - " + (index + 1);
 
       setStatus(
-        "वीडियो " + (i + 1) + " / " + files.length +
-        " अपलोड हो रहा है: " + file.name
+        "वीडियो " + (index + 1) + " / " + selectedFiles.length +
+        " की अपलोड अनुमति बनाई जा रही है…"
       );
 
       const info = await adminAction({
@@ -594,40 +691,46 @@ $("uploadForm").addEventListener("submit", async event => {
       });
 
       if (!info.success || !info.storage_path || !info.token) {
-        throw new Error("वीडियो " + (i + 1) + " के लिए Upload अनुमति नहीं मिली।");
+        throw new Error("वीडियो " + slot + " के लिए Upload अनुमति नहीं मिली।");
       }
+
+      setStatus(
+        "वीडियो " + (index + 1) + " / " + selectedFiles.length +
+        " अपलोड हो रहा है…"
+      );
 
       const { error } = await supabase.storage
         .from("private-videos")
         .uploadToSignedUrl(
-          info.storage_path,
-          info.token,
-          file,
+          info.storage_path, info.token, file,
           { contentType: file.type || "video/mp4" }
         );
 
-      if (error) throw new Error(file.name + " अपलोड नहीं हुई: " + error.message);
+      if (error) throw error;
 
       setStatus(
-        "वीडियो " + (i + 1) + " अपलोड हो गई। रिकॉर्ड सेव हो रहा है…"
+        "वीडियो " + (index + 1) + " अपलोड हो गया। रिकॉर्ड सेव हो रहा है…"
       );
 
       const saved = await adminAction({
         action: "register-video",
-        title: videoName,
+        title,
         description,
         storage_path: info.storage_path
       });
 
       if (!saved.success || !saved.video || !saved.video.id) {
-        throw new Error(file.name + " का वीडियो रिकॉर्ड सेव नहीं हुआ।");
+        throw new Error("वीडियो " + slot + " का रिकॉर्ड सेव नहीं हुआ।");
       }
 
       uploadedVideoIds.push(saved.video.id);
-      uploadedTitles.push(saved.video.title || videoName);
+      uploadedTitles.push(saved.video.title || title);
     }
 
-    // सभी वीडियो सफलतापूर्वक अपलोड होने के बाद एक ही Direct Link बनाएँ
+    if (uploadedVideoIds.length < 1 || uploadedVideoIds.length > 4) {
+      throw new Error("वीडियो की संख्या सही नहीं है।");
+    }
+
     setStatus("सभी वीडियो अपलोड हो गए। अब एक Direct Link बनाई जा रही है…");
 
     const linkData = await adminAction({
@@ -636,7 +739,7 @@ $("uploadForm").addEventListener("submit", async event => {
     });
 
     if (!linkData.success || !linkData.link || !linkData.link.url) {
-      throw new Error("वीडियो अपलोड हो गए, लेकिन Direct Link नहीं बन पाई। नीचे की Direct Link सुविधा से लिंक बनाई जा सकती है।");
+      throw new Error("वीडियो अपलोड हो गए, लेकिन Direct Link नहीं बन पाई।");
     }
 
     displayedNewLink = linkData.link.url;
@@ -649,95 +752,39 @@ $("uploadForm").addEventListener("submit", async event => {
       " | कुल वीडियो: " + uploadedVideoIds.length;
 
     $("newLinkUrl").textContent = displayedNewLink;
+
     updateNewLinkCopyState(linkData.link);
     $("newLinkResult").classList.remove("hidden");
 
     $("uploadForm").reset();
-    $("uploadFileCount").textContent = "चुनी गई वीडियो: 0 / 4";
 
     await refreshAll();
 
     setStatus(
       "✅ " + uploadedVideoIds.length +
-      " वीडियो सफलतापूर्वक अपलोड हो गईं और उन सभी की एक Direct Link बन गई।"
+      " वीडियो सफलतापूर्वक अपलोड हो गए और सभी के लिए एक ही Direct Link बन गई।"
     );
 
   } catch (e) {
-    setStatus(
-      "❌ प्रक्रिया में समस्या: " + e.message +
-      (uploadedVideoIds.length
-        ? "\nअब तक " + uploadedVideoIds.length +
-          " वीडियो अपलोड हो चुकी हैं। दोबारा अपलोड करने से पहले वीडियो सूची और Direct Links जाँचें।"
-        : "")
-    );
+    let message = "❌ अपलोड / लिंक बनाने में समस्या: " + e.message;
+
+    if (uploadedVideoIds.length > 0) {
+      message += "\n\n" + uploadedVideoIds.length +
+        " वीडियो पहले ही अपलोड और सेव हो चुके हैं। वे वीडियो सूची में सुरक्षित हैं।";
+      message += "\nअधूरी प्रक्रिया के कारण अपने आप कोई दूसरी Direct Link नहीं बनाई गई।";
+    }
+
+    setStatus(message);
+
     try {
       await refreshAll();
-    } catch {}
+    } catch (refreshError) {
+      // मुख्य त्रुटि को ही दिखाएँ
+    }
+
   } finally {
     busy = false;
     $("uploadBtn").disabled = false;
-  }
-});
-
-// नीचे वाला पुराना मैनुअल Direct Link विकल्प पहले जैसा
-$("directLinkForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  if (busy) return;
-
-  const selectedIds = [...$("directVideoSelect").selectedOptions]
-    .filter(option => option.value)
-    .map(option => option.value);
-
-  if (selectedIds.length < 1) {
-    setStatus("Direct Link बनाने के लिए कम से कम एक वीडियो चुनें।");
-    return;
-  }
-  if (selectedIds.length > 4) {
-    setStatus("एक Direct Link में अधिकतम 4 वीडियो चुन सकते हैं।");
-    return;
-  }
-
-  const selectedTitles = selectedIds.map(videoTitle);
-  if (!confirm(
-    "क्या आप इन " + selectedIds.length + " वीडियो की एक Direct Link बनाना चाहते हैं?\n\n" +
-    selectedTitles.map((title, i) => (i + 1) + ". " + title).join("\n")
-  )) return;
-
-  busy = true;
-  $("createLinkBtn").disabled = true;
-  $("newLinkResult").classList.add("hidden");
-
-  try {
-    setStatus("एक Direct Link में चुने हुए वीडियो जोड़े जा रहे हैं…");
-    const data = await adminAction({
-      action: "create-link",
-      video_ids: selectedIds
-    });
-
-    if (!data.success || !data.link || !data.link.url) {
-      throw new Error("Direct Link नहीं बनी।");
-    }
-
-    displayedNewLink = data.link.url;
-    $("newLinkTitle").textContent =
-      "वीडियो: " + (data.link.title || selectedTitles.join(" + "));
-    $("newLinkNumber").textContent =
-      "Link No. " + (data.link.link_number ?? data.link.id ?? "—") +
-      " | कुल वीडियो: " + selectedIds.length;
-    $("newLinkUrl").textContent = displayedNewLink;
-    updateNewLinkCopyState(data.link);
-    $("newLinkResult").classList.remove("hidden");
-
-    $("directVideoSelect").selectedIndex = -1;
-    updateSelectedCount();
-
-    await loadDirectLinks();
-    setStatus("✅ एक Direct Link बन गई। इसमें " + selectedIds.length + " वीडियो शामिल हैं।");
-  } catch (e) {
-    setStatus("❌ Direct Link बनाने में समस्या: " + e.message);
-  } finally {
-    busy = false;
-    $("createLinkBtn").disabled = false;
   }
 });
 
@@ -745,7 +792,7 @@ $("copyLinkBtn").addEventListener("click", () => {
   copyText(displayedNewLink, "Direct Video Link कॉपी हो गई।");
 });
 
-$("codeForm").addEventListener("submit", async event => {
+$("codeForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   if (busy) return;
 
@@ -763,6 +810,7 @@ $("codeForm").addEventListener("submit", async event => {
 
   let expiresAt = null;
   const rawExpiry = $("expiry").value;
+
   if (rawExpiry) {
     const date = new Date(rawExpiry);
     if (Number.isNaN(date.getTime()) || date <= new Date()) {
@@ -772,7 +820,9 @@ $("codeForm").addEventListener("submit", async event => {
     expiresAt = date.toISOString();
   }
 
-  if (!confirm("क्या इस वीडियो के लिए नया One-Time Access Code बनाना है?")) return;
+  if (!confirm("क्या इस वीडियो के लिए नया One-Time Access Code बनाना है?")) {
+    return;
+  }
 
   busy = true;
   $("generateBtn").disabled = true;
@@ -780,6 +830,7 @@ $("codeForm").addEventListener("submit", async event => {
 
   try {
     setStatus("नया Access Code बनाया जा रहा है…");
+
     const data = await adminAction({
       action: "create-code",
       video_id: videoId,
@@ -787,7 +838,9 @@ $("codeForm").addEventListener("submit", async event => {
       custom_code: customCode
     });
 
-    if (!data.success || !data.code) throw new Error("कोड नहीं बना।");
+    if (!data.success || !data.code) {
+      throw new Error("कोड नहीं बना।");
+    }
 
     displayedNewCode = data.code;
     $("newCode").textContent = displayedNewCode;
@@ -815,12 +868,14 @@ async function deleteVideo(id, title, button) {
 
   const confirmed = confirm(
     `क्या आप "${title || "इस वीडियो"}" को हटाना चाहते हैं?\n\n` +
-    "इससे वीडियो निष्क्रिय होगा, उससे जुड़े Access Codes बंद होंगे और Storage फ़ाइल हटाने की कोशिश होगी। यह काम वापस नहीं किया जा सकता।"
+    "इससे वीडियो निष्क्रिय होगा, उससे जुड़े Access Codes बंद होंगे " +
+    "और Storage फ़ाइल हटाने की कोशिश होगी। यह काम वापस नहीं किया जा सकता।"
   );
   if (!confirmed) return;
 
   busy = true;
   button.disabled = true;
+
   try {
     setStatus("वीडियो हटाया जा रहा है…");
     const result = await adminAction({ action: "delete-video", video_id: id });
@@ -836,10 +891,13 @@ async function deleteVideo(id, title, button) {
 
 async function revokeCode(id, button) {
   if (busy) return;
-  if (!confirm("क्या आप इस Access Code को स्थायी रूप से बंद करना चाहते हैं?")) return;
+  if (!confirm("क्या आप इस Access Code को स्थायी रूप से बंद करना चाहते हैं?")) {
+    return;
+  }
 
   busy = true;
   button.disabled = true;
+
   try {
     await adminAction({ action: "revoke-code", code_id: id });
     await refreshAll();
@@ -860,13 +918,20 @@ async function deleteDirectLink(id, linkNumber, button) {
     "सिर्फ इस Direct Link का रिकॉर्ड हटेगा। मूल अपलोड किया हुआ वीडियो सुरक्षित रहेगा।\n" +
     "यह काम वापस नहीं किया जा सकता।"
   );
+
   if (!confirmed) return;
 
   busy = true;
   button.disabled = true;
+
   try {
     setStatus("Direct Link का रिकॉर्ड Delete हो रहा है…");
-    const result = await adminAction({ action: "delete-link", link_id: id });
+
+    const result = await adminAction({
+      action: "delete-link",
+      link_id: id
+    });
+
     await refreshAll();
     setStatus("✅ " + (result.message || "Direct Link का रिकॉर्ड Delete हो गया।"));
   } catch (e) {
@@ -885,13 +950,20 @@ async function deleteAccessCode(id, codeValue, button) {
     "सिर्फ Access Code का रिकॉर्ड हटेगा। मूल अपलोड किया हुआ वीडियो सुरक्षित रहेगा।\n" +
     "यह काम वापस नहीं किया जा सकता।"
   );
+
   if (!confirmed) return;
 
   busy = true;
   button.disabled = true;
+
   try {
     setStatus("Access Code का रिकॉर्ड Delete हो रहा है…");
-    const result = await adminAction({ action: "delete-code", code_id: id });
+
+    const result = await adminAction({
+      action: "delete-code",
+      code_id: id
+    });
+
     await refreshAll();
     setStatus("✅ " + (result.message || "Access Code का रिकॉर्ड Delete हो गया।"));
   } catch (e) {
@@ -906,6 +978,7 @@ $("refreshLinksBtn").addEventListener("click", async () => {
   if (busy) return;
   busy = true;
   $("refreshLinksBtn").disabled = true;
+
   try {
     await loadDirectLinks();
     setStatus("Direct Links की सूची अपडेट हो गई।");
@@ -921,6 +994,7 @@ $("refreshBtn").addEventListener("click", async () => {
   if (busy) return;
   busy = true;
   $("refreshBtn").disabled = true;
+
   try {
     await refreshAll();
     setStatus("वीडियो, Access Code और Direct Links की सूची अपडेट हो गई।");
@@ -937,8 +1011,6 @@ $("logout").addEventListener("click", async () => {
   form.reset();
   $("uploadForm").reset();
   $("codeForm").reset();
-  $("directLinkForm").reset();
-  $("uploadFileCount").textContent = "चुनी गई वीडियो: 0 / 4";
   $("newCodeResult").classList.add("hidden");
   $("newLinkResult").classList.add("hidden");
   displayedNewCode = "";
